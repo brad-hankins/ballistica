@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ballistica</title>
+    <script defer src="./assets/index-DjYS9si4.js"></script>
+    <link rel="stylesheet" href="./assets/style-D7CICEgn.css">
+  </head>
+  <body>
+    <div id="app">
+      <main class="stage">
+        <canvas id="world" aria-label="Physics range"></canvas>
+
+        <div class="hud-bar">
+          <img class="hud-logo" src="./logo.png" alt="" />
+          <div class="hud">
+          <button type="button" class="hud-help" id="hud-help" data-tip="Opens How to Play Guide" aria-label="How to play"><span>?</span></button>
+          <dl class="hud-stats" aria-live="polite">
+            <div>
+              <dt>Balls</dt>
+              <dd id="stat-balls">0</dd>
+            </div>
+            <div>
+              <dt>Energy</dt>
+              <dd id="stat-energy">0</dd>
+            </div>
+          </dl>
+        </div>
+        </div>
+
+        <p class="hint" id="hint">Click to drop · drag to fire</p>
+
+        <div class="coach" id="coach" data-step="0" role="dialog" aria-modal="true" aria-labelledby="coach-title">
+          <div class="coach-veil"></div>
+          <button type="button" class="coach-nav is-prev" id="coach-prev" aria-label="Previous" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M10.4 2.8 4.8 8l5.6 5.2" />
+            </svg>
+          </button>
+          <div class="coach-card">
+            <button type="button" class="coach-nav is-close" id="coach-close" aria-label="Close">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.4 4.4 11.6 11.6M11.6 4.4 4.4 11.6" />
+              </svg>
+            </button>
+            <p class="coach-kicker" id="coach-title">How to play</p>
+
+            <div class="coach-pane is-on" data-step="0">
+              <div class="coach-demo" aria-hidden="true">
+                <div class="coach-scene is-drop">
+                  <span class="coach-ball"></span>
+                  <span class="coach-cursor"></span>
+                </div>
+                <div class="coach-scene is-fire">
+                  <span class="coach-rubber"></span>
+                  <span class="coach-ball"></span>
+                  <span class="coach-cursor"></span>
+                </div>
+              </div>
+              <div class="coach-lines">
+                <p class="coach-line is-drop">Click to drop a ball</p>
+                <p class="coach-line is-fire">Drag to slingshot</p>
+              </div>
+            </div>
+
+            <div class="coach-pane" data-step="1" hidden>
+              <div class="coach-demo" aria-hidden="true">
+                <span class="coach-well is-hole"></span>
+                <span class="coach-well is-hill"></span>
+                <span class="coach-ball is-pull-a"></span>
+                <span class="coach-ball is-pull-b"></span>
+                <span class="coach-token"></span>
+                <span class="coach-cursor is-well"></span>
+              </div>
+              <div class="coach-lines">
+                <p class="coach-line is-hole">Drag a bowl onto the field</p>
+                <p class="coach-line is-hill">Double-click to cycle bowl, hill, and hole. The fourth removes it</p>
+              </div>
+            </div>
+
+            <div class="coach-pane" data-step="2" hidden>
+              <div class="coach-demo is-modes" aria-hidden="true">
+                <div class="coach-modebar">
+                  <span class="coach-mode is-pool">Pool Mode</span>
+                  <span class="coach-switch"><span class="coach-thumb"></span></span>
+                  <span class="coach-mode is-orbit">Orbit Mode</span>
+                </div>
+                <div class="coach-scene is-pool">
+                  <span class="coach-rubber is-pool"></span>
+                  <span class="coach-ball is-pool-a"></span>
+                  <span class="coach-ball is-pool-b"></span>
+                  <span class="coach-cursor is-pool"></span>
+                </div>
+                <span class="coach-well is-orbit"></span>
+                <span class="coach-orbit is-a"><span class="coach-ball"></span></span>
+                <span class="coach-orbit is-b"><span class="coach-ball"></span></span>
+              </div>
+              <div class="coach-lines">
+                <p class="coach-line is-pool">Pool Mode — slingshot and bounce</p>
+                <p class="coach-line is-orbit">Orbit Mode — circle a bowl</p>
+              </div>
+            </div>
+
+            <div class="coach-pane" data-step="3" hidden>
+              <div class="coach-demo" aria-hidden="true">
+                <div class="coach-scene is-fission">
+                  <span class="coach-ball is-parent"></span>
+                  <span class="coach-ball is-kid-a"></span>
+                  <span class="coach-ball is-kid-b"></span>
+                  <span class="coach-ball is-kid-c"></span>
+                </div>
+                <div class="coach-scene is-fusion">
+                  <span class="coach-ball is-fuse-a"></span>
+                  <span class="coach-ball is-fuse-b"></span>
+                  <span class="coach-ball is-fused"></span>
+                </div>
+              </div>
+              <div class="coach-lines">
+                <p class="coach-line is-fission">Fission splits a ball apart</p>
+                <p class="coach-line is-fusion">Fusion gloms matching colors</p>
+              </div>
+            </div>
+
+            <div class="coach-pane" data-step="4" hidden>
+              <div class="coach-demo is-drag" aria-hidden="true">
+                <div class="coach-slider">
+                  <div class="coach-slider-meta">
+                    <span>Cosmic Drag</span>
+                    <span class="coach-slider-out">
+                      <span class="is-lo">1</span>
+                      <span class="is-mid">5</span>
+                      <span class="is-hi">8</span>
+                    </span>
+                  </div>
+                  <div class="coach-slider-track">
+                    <span class="coach-slider-thumb"></span>
+                  </div>
+                </div>
+                <span class="coach-ball is-drag-a"></span>
+                <span class="coach-ball is-drag-b"></span>
+                <span class="coach-cursor is-drag"></span>
+              </div>
+              <div class="coach-lines">
+                <p class="coach-line">Change any setting on the fly</p>
+              </div>
+            </div>
+
+            <p class="coach-begin">Click the field to begin</p>
+          </div>
+          <button type="button" class="coach-nav is-next" id="coach-next" aria-label="Next">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5.6 2.8 11.2 8 5.6 13.2" />
+            </svg>
+          </button>
+        </div>
+      </main>
+
+      <button
+        type="button"
+        class="toggle"
+        id="toggle-controls"
+        aria-controls="sidebar"
+        aria-expanded="true"
+        data-tip="Tuck this panel away so you can see more of the bouncing balls."
+      >
+        <span class="toggle-icon" aria-hidden="true"></span>
+        <span class="toggle-label">Hide</span>
+      </button>
+
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-inner">
+          <header class="brand">
+            <h1>
+              <img class="brand-logo" src="./logo.png" alt="Ballistica" />
+            </h1>
+            <p class="brand-lede">Projectile Physics Laboratory</p>
+            <div class="transport">
+              <button type="button" id="btn-play" class="btn btn-icon btn-primary" data-tip="Freeze the balls so you can look around." aria-label="Pause">
+                <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="3" y="2" width="3.4" height="12" rx="0.6" />
+                  <rect x="9.6" y="2" width="3.4" height="12" rx="0.6" />
+                </svg>
+                <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 2.4 13.6 8 4 13.6z" />
+                </svg>
+              </button>
+              <button type="button" id="btn-mute" class="btn btn-icon is-muted" data-tip="Turn the pops and gloops back on." aria-label="Unmute" aria-pressed="true">
+                <svg class="icon-sound is-stroke" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2.4 6.1h2.3L8.3 3.2v9.6L4.7 9.9H2.4z" />
+                  <path d="M10.3 6.2c.95.75.95 2.85 0 3.6" />
+                  <path d="M12.2 4.5c1.75 1.4 1.75 5.6 0 7" />
+                </svg>
+                <svg class="icon-muted is-stroke" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2.4 6.1h2.3L8.3 3.2v9.6L4.7 9.9H2.4z" />
+                  <path d="M10.4 5.6 14.1 10.4M14.1 5.6 10.4 10.4" />
+                </svg>
+              </button>
+              <button type="button" id="btn-scatter" class="btn btn-icon" data-tip="Randomize ball direction." aria-label="Scatter">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="1.35" />
+                  <circle cx="3.2" cy="4.1" r="1.15" />
+                  <circle cx="12.7" cy="3.4" r="1.15" />
+                  <circle cx="13.2" cy="10.4" r="1.15" />
+                  <circle cx="4.1" cy="12.6" r="1.15" />
+                  <circle cx="9.6" cy="13.2" r="1.05" />
+                </svg>
+              </button>
+              <button type="button" id="btn-refresh" class="btn btn-icon" data-tip="Wipe the range clean and start over with a new scatter of balls." aria-label="Refresh">
+                <svg class="is-stroke" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M13.2 6.2A5.2 5.2 0 1 0 12.6 12" />
+                  <path d="M13.2 2.6v3.8H9.4" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <section class="section" data-section="display">
+            <hr />
+            <div class="toggles">
+              <div class="switch-field" data-tip="Leave a colorful streak behind each ball so you can see where it went.">
+                <span class="switch-title">
+                  <svg class="switch-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="12.1" cy="4.2" r="2" />
+                    <path d="M10.2 5.8 3.1 13.1" />
+                    <path d="M9.4 7.4 5.2 11.7" />
+                  </svg>
+                  Trails
+                </span>
+                <button type="button" class="switch" id="trails" data-bind="trails" role="switch" aria-checked="true" aria-label="Trails">
+                  <span class="switch-thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="switch-field" data-tip="Draw measuring lines on the field so you can see how far balls go.">
+                <span class="switch-title">
+                  <svg class="switch-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="2.6" y="2.6" width="10.8" height="10.8" />
+                    <path d="M8 2.6v10.8M2.6 8h10.8" />
+                  </svg>
+                  Grid
+                </span>
+                <button type="button" class="switch" id="grid" data-bind="grid" role="switch" aria-checked="true" aria-label="Grid">
+                  <span class="switch-thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="switch-field" data-tip="When a ball pops, split it into little balls like a firework — and the boom shoves nearby balls away.">
+                <span class="switch-title">
+                  <svg class="switch-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="1.5" />
+                    <circle cx="3" cy="4.2" r="1.85" />
+                    <circle cx="13" cy="4.2" r="1.85" />
+                    <circle cx="8" cy="13.2" r="1.85" />
+                    <path d="M6.7 6.8 4.4 5.1M9.3 6.8 11.6 5.1M8 9.5v2" />
+                  </svg>
+                  Fission
+                </span>
+                <button type="button" class="switch" id="mitosis" data-bind="mitosis" role="switch" aria-checked="false" aria-label="Fission">
+                  <span class="switch-thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="switch-field" data-tip="If two balls of the same color bump, they glom into one bigger ball.">
+                <span class="switch-title">
+                  <svg class="switch-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="5.3" cy="8" r="3.3" />
+                    <circle cx="10.7" cy="8" r="3.3" />
+                  </svg>
+                  Fusion
+                </span>
+                <button type="button" class="switch" id="colorMerging" data-bind="colorMerging" role="switch" aria-checked="true" aria-label="Fusion">
+                  <span class="switch-thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" data-section="attractors">
+            <h2>
+              <svg class="section-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="2.1" />
+                <circle cx="8" cy="8" r="4.6" />
+                <circle cx="8" cy="8" r="7.1" />
+              </svg>
+              Fields
+            </h2>
+            <div class="attractors">
+              <button
+                type="button"
+                class="attractor-token"
+                data-attractor="100"
+                data-face="bowl"
+                data-tip="Drag a bowl onto the field. Double-click it to cycle bowl, hill, and hole. The fourth double-click removes it. Drag it back, or right-click it, to take it away."
+                aria-label="Bowl 100"
+              >
+                <span class="attractor-well" style="--s: 100"></span>
+                <span class="attractor-size">Bowl</span>
+              </button>
+              <button
+                type="button"
+                class="attractor-token"
+                data-attractor="100"
+                data-face="repel"
+                data-tip="Drag a hill onto the field. Double-click it to cycle bowl, hill, and hole. The fourth double-click removes it. Drag it back, or right-click it, to take it away."
+                aria-label="Hill 100"
+              >
+                <span class="attractor-well is-repel" style="--s: 100"></span>
+                <span class="attractor-size">Hill</span>
+              </button>
+              <button
+                type="button"
+                class="attractor-token"
+                data-attractor="100"
+                data-face="hole"
+                data-tip="Drag a hole onto the field. Balls that fall in vanish. Double-click it to cycle bowl, hill, and hole. The fourth double-click removes it. Drag it back, or right-click it, to take it away."
+                aria-label="Hole 100"
+              >
+                <span class="attractor-well is-hole" style="--s: 100"></span>
+                <span class="attractor-size">Hole</span>
+              </button>
+            </div>
+            <label class="control" data-tip="Pull balls down toward the floor — or flip it so they float up.">
+              <span class="control-meta">
+                <span>Vertical Gravity</span>
+              </span>
+              <span class="control-slider">
+                <input id="gravity" type="range" data-param="gravity" data-out="out-gravity" min="-10" max="10" step="1" value="0" />
+                <output id="out-gravity" for="gravity">0</output>
+              </span>
+            </label>
+            <label class="control" data-tip="Make the air thicker so balls slow down, like swimming through honey.">
+              <span class="control-meta">
+                <span>Cosmic Drag</span>
+              </span>
+              <span class="control-slider">
+                <input id="drag" type="range" data-param="drag" data-out="out-drag" min="0" max="10" step="1" value="5" />
+                <output id="out-drag" for="drag">5</output>
+              </span>
+            </label>
+            <label class="control" data-tip="Pull balls toward each other — or flip it so they shove apart. Bigger balls tug harder.">
+              <span class="control-meta">
+                <span>Magnetism</span>
+              </span>
+              <span class="control-slider">
+                <input id="interballGravity" type="range" data-param="interballGravity" data-out="out-interballGravity" min="-10" max="10" step="1" value="0" />
+                <output id="out-interballGravity" for="interballGravity">0</output>
+              </span>
+            </label>
+          </section>
+
+          <section class="section" data-section="projectiles">
+            <h2>
+              <svg class="section-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="3.4" cy="12.2" r="1.3" fill="none" />
+                <circle cx="7.6" cy="8.2" r="1.7" fill="none" />
+                <circle cx="12.1" cy="4.1" r="2.2" fill="none" />
+              </svg>
+              Balls
+            </h2>
+            <div
+              class="mode-field"
+              data-tip="Pool is bouncy balls on a table. Flip to orbit to quiet the air and circle a bowl. Refresh rebuilds the table — or a little solar system."
+            >
+              <span class="switch-title" data-mode="orbit">Orbit Mode</span>
+              <button type="button" class="switch" id="orbits" data-bind="orbits" role="switch" aria-checked="true" aria-label="Pool Mode">
+                <span class="switch-thumb" aria-hidden="true"></span>
+              </button>
+              <span class="switch-title" data-mode="pool">Pool Mode</span>
+            </div>
+            <label class="control" data-tip="Pick how big the next balls you drop will be.">
+              <span class="control-meta">
+                <span>Radius</span>
+              </span>
+              <span class="control-slider">
+                <input id="radius" type="range" data-param="radius" data-out="out-radius" min="1" max="25" step="1" value="10" />
+                <output id="out-radius" for="radius">10</output>
+              </span>
+            </label>
+            <label class="control" data-tip="Decide how springy balls are when they hit a wall or each other.">
+              <span class="control-meta">
+                <span>Bounce</span>
+              </span>
+              <span class="control-slider">
+                <input id="restitution" type="range" data-param="restitution" data-out="out-restitution" min="0" max="10" step="1" value="7" />
+                <output id="out-restitution" for="restitution">7</output>
+              </span>
+            </label>
+            <label class="control" data-tip="Choose how many balls come out each time you click or drag.">
+              <span class="control-meta">
+                <span>Fire Count</span>
+              </span>
+              <span class="control-slider">
+                <input id="burst" type="range" data-param="burst" data-out="out-burst" min="1" max="25" step="1" value="1" />
+                <output id="out-burst" for="burst">1</output>
+              </span>
+            </label>
+          </section>
+
+          <p class="sidebar-foot">
+            Ballistica © 2026 |
+            <a href="https://monkeyminds.org" target="_blank" rel="noreferrer">Made by Monkeyminds</a>
+          </p>
+        </div>
+      </aside>
+      <nav class="dock" id="dock" aria-label="Controls">
+        <div class="dock-actions">
+        <button type="button" class="dock-btn is-primary" id="dock-play" aria-label="Pause">
+          <span class="dock-disk">
+            <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="3" y="2" width="3.4" height="12" rx="0.6" />
+              <rect x="9.6" y="2" width="3.4" height="12" rx="0.6" />
+            </svg>
+            <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 2.4 13.6 8 4 13.6z" />
+            </svg>
+          </span>
+          <span class="dock-label">Pause</span>
+        </button>
+        <button type="button" class="dock-btn" id="dock-scatter" aria-label="Randomize">
+          <span class="dock-disk">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="1.35" />
+              <circle cx="3.2" cy="4.1" r="1.15" />
+              <circle cx="12.7" cy="3.4" r="1.15" />
+              <circle cx="13.2" cy="10.4" r="1.15" />
+              <circle cx="4.1" cy="12.6" r="1.15" />
+              <circle cx="9.6" cy="13.2" r="1.05" />
+            </svg>
+          </span>
+          <span class="dock-label">Randomize</span>
+        </button>
+        <div class="dock-fields">
+          <p class="dock-drag-label">Draggable</p>
+        <button
+          type="button"
+          class="attractor-token dock-btn"
+          data-attractor="100"
+          data-face="bowl"
+          aria-label="Bowl"
+        >
+          <span class="attractor-well" style="--s: 100"></span>
+          <span class="dock-label">Bowl</span>
+        </button>
+        <button
+          type="button"
+          class="attractor-token dock-btn"
+          data-attractor="100"
+          data-face="repel"
+          aria-label="Hill"
+        >
+          <span class="attractor-well is-repel" style="--s: 100"></span>
+          <span class="dock-label">Hill</span>
+        </button>
+        <button
+          type="button"
+          class="attractor-token dock-btn"
+          data-attractor="100"
+          data-face="hole"
+          aria-label="Hole"
+        >
+          <span class="attractor-well is-hole" style="--s: 100"></span>
+          <span class="dock-label">Hole</span>
+        </button>
+        </div>
+        <button type="button" class="dock-btn" id="dock-refresh" aria-label="Refresh">
+          <span class="dock-disk">
+            <svg class="is-stroke" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.2 6.2A5.2 5.2 0 1 0 12.6 12" />
+              <path d="M13.2 2.6v3.8H9.4" />
+            </svg>
+          </span>
+          <span class="dock-label">Refresh</span>
+        </button>
+        <button type="button" class="dock-btn" id="dock-settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings" aria-label="Settings">
+          <span class="dock-disk">
+            <svg class="is-stroke" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.1" />
+              <path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.3 3.3l1.2 1.2M11.5 11.5l1.2 1.2M12.7 3.3l-1.2 1.2M4.5 11.5l-1.2 1.2" />
+            </svg>
+          </span>
+          <span class="dock-label">Settings</span>
+        </button>
+        </div>
+        <div class="dock-switches">
+          <div class="dock-switch">
+            <span class="dock-switch-label" id="dock-mute-label">Mute</span>
+            <button type="button" class="switch" id="dock-mute" role="switch" aria-checked="true" aria-label="Unmute">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="dock-switch">
+            <span class="dock-switch-label" id="dock-mode-label">Pool</span>
+            <button type="button" class="switch" data-bind="orbits" role="switch" aria-checked="true" aria-label="Pool Mode">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="dock-switch">
+            <span class="dock-switch-label">Trails</span>
+            <button type="button" class="switch" data-bind="trails" role="switch" aria-checked="true" aria-label="Trails">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="dock-switch">
+            <span class="dock-switch-label">Grid</span>
+            <button type="button" class="switch" data-bind="grid" role="switch" aria-checked="true" aria-label="Grid">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="dock-switch">
+            <span class="dock-switch-label">Fission</span>
+            <button type="button" class="switch" data-bind="mitosis" role="switch" aria-checked="false" aria-label="Fission">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="dock-switch">
+            <span class="dock-switch-label">Fusion</span>
+            <button type="button" class="switch" data-bind="colorMerging" role="switch" aria-checked="true" aria-label="Fusion">
+              <span class="switch-thumb" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="settings" id="settings" hidden>
+      <button type="button" class="settings-veil" id="settings-veil" aria-label="Close settings"></button>
+      <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <header class="settings-head">
+          <h2 id="settings-title">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.1" />
+              <path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.3 3.3l1.2 1.2M11.5 11.5l1.2 1.2M12.7 3.3l-1.2 1.2M4.5 11.5l-1.2 1.2" />
+            </svg>
+            Settings
+          </h2>
+          <button type="button" class="settings-close" id="settings-close" aria-label="Close">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4.4 4.4 11.6 11.6M11.6 4.4 4.4 11.6" />
+            </svg>
+          </button>
+        </header>
+        <div class="settings-body">
+          <section class="section" data-section="attractors">
+            <h2>
+              <svg class="section-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="2.1" />
+                <circle cx="8" cy="8" r="4.6" />
+                <circle cx="8" cy="8" r="7.1" />
+              </svg>
+              Fields
+            </h2>
+            <label class="control">
+              <span class="control-meta">
+                <span>Vertical Gravity</span>
+              </span>
+              <span class="control-slider">
+                <input id="m-gravity" type="range" data-param="gravity" data-out="out-m-gravity" min="-10" max="10" step="1" value="0" />
+                <output id="out-m-gravity" for="m-gravity">0</output>
+              </span>
+            </label>
+            <label class="control">
+              <span class="control-meta">
+                <span>Cosmic Drag</span>
+              </span>
+              <span class="control-slider">
+                <input id="m-drag" type="range" data-param="drag" data-out="out-m-drag" min="0" max="10" step="1" value="5" />
+                <output id="out-m-drag" for="m-drag">5</output>
+              </span>
+            </label>
+            <label class="control">
+              <span class="control-meta">
+                <span>Magnetism</span>
+              </span>
+              <span class="control-slider">
+                <input id="m-interballGravity" type="range" data-param="interballGravity" data-out="out-m-interballGravity" min="-10" max="10" step="1" value="0" />
+                <output id="out-m-interballGravity" for="m-interballGravity">0</output>
+              </span>
+            </label>
+          </section>
+
+          <section class="section" data-section="projectiles">
+            <h2>
+              <svg class="section-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="3.4" cy="12.2" r="1.3" fill="none" />
+                <circle cx="7.6" cy="8.2" r="1.7" fill="none" />
+                <circle cx="12.1" cy="4.1" r="2.2" fill="none" />
+              </svg>
+              Balls
+            </h2>
+            <label class="control">
+              <span class="control-meta">
+                <span>Radius</span>
+              </span>
+              <span class="control-slider">
+                <input id="m-radius" type="range" data-param="radius" data-out="out-m-radius" min="1" max="25" step="1" value="10" />
+                <output id="out-m-radius" for="m-radius">10</output>
+              </span>
+            </label>
+            <label class="control">
+              <span class="control-meta">
+                <span>Bounce</span>
+              </span>
+              <span class="control-slider">
+                <input id="m-restitution" type="range" data-param="restitution" data-out="out-m-restitution" min="0" max="10" step="1" value="7" />
+                <output id="out-m-restitution" for="m-restitution">7</output>
+              </span>
+            </label>
+            <label class="control">
+              <span class="control-meta">
+                <span>Fire Count</span>
+              </span>
+              <span class="control-slider">
+                <input id="m-burst" type="range" data-param="burst" data-out="out-m-burst" min="1" max="25" step="1" value="1" />
+                <output id="out-m-burst" for="m-burst">1</output>
+              </span>
+            </label>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div id="attractor-ghost" hidden></div>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <filter id="logo-on-light" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 1 1 0 0" />
+      </filter>
+    </svg>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-import { gravityBowls, launchFromAim, nearestAttractor, planOrbit, warpPoint, WARP_GAIN, type Aim, type Attractor, type Blast, type Gloop, type WorldParams } from './model.ts'
+import { gravityBowls, launchFromAim, nearestAttractor, planOrbit, warpPoint, fieldScale, WARP_GAIN, type Aim, type Attractor, type Blast, type Gloop, type WorldParams } from './model.ts'
 import type { Simulator } from './physics.ts'
 
 type Paint = {
@@ -83,15 +83,20 @@ function drawGrid(
   h: number,
   attractors: readonly Attractor[],
 ): void {
+  const mobile = window.matchMedia(
+    '(max-width: 720px), (orientation: landscape) and (max-height: 520px)',
+  ).matches
+  const fine = mobile ? 20 : 40
+  const coarse = mobile ? 100 : 200
   ctx.save()
   ctx.lineWidth = 1
   if (attractors.length === 0) {
     ctx.beginPath()
-    for (let x = 0; x <= w; x += 40) {
+    for (let x = 0; x <= w; x += fine) {
       ctx.moveTo(x + 0.5, 0)
       ctx.lineTo(x + 0.5, h)
     }
-    for (let y = 0; y <= h; y += 40) {
+    for (let y = 0; y <= h; y += fine) {
       ctx.moveTo(0, y + 0.5)
       ctx.lineTo(w, y + 0.5)
     }
@@ -99,11 +104,11 @@ function drawGrid(
     ctx.stroke()
 
     ctx.beginPath()
-    for (let x = 0; x <= w; x += 200) {
+    for (let x = 0; x <= w; x += coarse) {
       ctx.moveTo(x + 0.5, 0)
       ctx.lineTo(x + 0.5, h)
     }
-    for (let y = 0; y <= h; y += 200) {
+    for (let y = 0; y <= h; y += coarse) {
       ctx.moveTo(0, y + 0.5)
       ctx.lineTo(w, y + 0.5)
     }
@@ -115,9 +120,9 @@ function drawGrid(
 
   const pad = gridOverscan(attractors)
   ctx.strokeStyle = paint.gridA
-  strokeWarpedGrid(ctx, w, h, 40, 6, attractors, pad)
+  strokeWarpedGrid(ctx, w, h, fine, 6, attractors, pad)
   ctx.strokeStyle = paint.gridB
-  strokeWarpedGrid(ctx, w, h, 200, 6, attractors, pad)
+  strokeWarpedGrid(ctx, w, h, coarse, 6, attractors, pad)
   ctx.restore()
 }
 
@@ -184,7 +189,8 @@ function strokeWarpedGrid(
 }
 
 function drawAttractor(ctx: CanvasRenderingContext2D, att: Attractor): void {
-  const { x, y, size: s } = att
+  const { x, y } = att
+  const s = att.size * fieldScale()
   const accent = paint.accent
   const push = att.face === 'repel'
   const pit = att.face === 'hole'

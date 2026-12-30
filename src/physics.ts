@@ -4,6 +4,7 @@ import {
   CONTACT_SCALE,
   DRAG_SCALE,
   EXPLODE_IMPACT,
+  fieldScale,
   GLOOP_DURATION,
   INTERBALL_SCALE,
   INTERBALL_REPEL_SCALE,
@@ -39,6 +40,9 @@ const SUBSTEPS = 8
 const SLEEP_SPEED = 18
 const REST_SPEED = 80
 const CORRECTION_PERCENT = 0.45
+const mobileOnLoad = window.matchMedia(
+  '(max-width: 720px), (orientation: landscape) and (max-height: 520px)',
+).matches
 
 export class Simulator {
   balls: Ball[] = []
@@ -100,7 +104,7 @@ export class Simulator {
     }
     const count = 9
     for (let i = 0; i < count; i++) {
-      const r = 11 + Math.random() * 15
+      const r = mobileOnLoad ? 4 + Math.random() * 6 : 11 + Math.random() * 15
       this.spawn({
         x: w * (0.18 + 0.64 * Math.random()),
         y: h * (0.1 + 0.22 * Math.random()),
@@ -194,7 +198,7 @@ export class Simulator {
     let bestDist = Infinity
     for (const att of this.attractors) {
       const dist = Math.hypot(att.x - x, att.y - y)
-      if (dist <= att.size + 8 && dist < bestDist) {
+      if (dist <= att.size * fieldScale() + 8 && dist < bestDist) {
         best = att
         bestDist = dist
       }
@@ -317,7 +321,7 @@ export class Simulator {
     if (holes.length === 0) return
     this.balls = this.balls.filter((b) => {
       for (const att of holes) {
-        if (Math.hypot(b.x - att.x, b.y - att.y) < att.size * HOLE_SWALLOW) return false
+        if (Math.hypot(b.x - att.x, b.y - att.y) < att.size * fieldScale() * HOLE_SWALLOW) return false
       }
       return true
     })

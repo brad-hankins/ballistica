@@ -1,0 +1,36 @@
+{
+  "heroHeadline": "Clear, human headline for {{app.name}}.",
+  "heroSubheadline": "{{app.tagline}}",
+  "primaryCta": "Get Started",
+  "secondaryCta": "Learn More",
+  "footerBlurb": "{{app.studio.badgeText}}",
+  "_meta": {
+    "heroHeadline": {
+      "status": "modular",
+      "note": "Iterate freely for conversion",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "heroSubheadline": {
+      "status": "modular",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "primaryCta": {
+      "status": "modular",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "secondaryCta": {
+      "status": "modular",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "footerBlurb": {
+      "status": "confident",
+      "by": "agent",
+      "why": "Auto-locked by agent during migration; awaiting founder lock",
+      "date": "2026-12-26"
+    }
+  }
+}

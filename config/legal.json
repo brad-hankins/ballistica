@@ -1,0 +1,49 @@
+{
+  "entityName": "monkeyminds, llc",
+  "jurisdiction": "North Carolina, USA",
+  "effectiveDate": "2026-01-01",
+  "privacyUrl": "https://example.com/privacy.html",
+  "termsUrl": "https://example.com/terms.html",
+  "minimumAge": 13,
+  "dataRetentionSummary": "We retain account data only while your account is active or as required by law.",
+  "_meta": {
+    "entityName": {
+      "status": "locked",
+      "by": "brad",
+      "why": "Brad set legal entity (monkeyminds, llc / Oop Group, LLC)",
+      "date": "2026-12-26"
+    },
+    "jurisdiction": {
+      "status": "confident",
+      "by": "agent",
+      "why": "Auto-locked by agent during migration; awaiting founder lock",
+      "date": "2026-12-26"
+    },
+    "effectiveDate": {
+      "status": "modular",
+      "note": "Updates whenever legal docs change",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "privacyUrl": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "termsUrl": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "minimumAge": {
+      "status": "confident",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "dataRetentionSummary": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    }
+  }
+}

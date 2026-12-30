@@ -1,0 +1,30 @@
+{
+  "currency": "USD",
+  "model": "free",
+  "trialDays": 0,
+  "plans": [],
+  "_meta": {
+    "currency": {
+      "status": "confident",
+      "by": "agent",
+      "why": "Auto-locked by agent during migration; awaiting founder lock",
+      "date": "2026-12-26"
+    },
+    "model": {
+      "status": "brainstorm",
+      "note": "Decide monetization model",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "trialDays": {
+      "status": "modular",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "plans": {
+      "status": "modular",
+      "by": "agent",
+      "date": "2026-12-26"
+    }
+  }
+}

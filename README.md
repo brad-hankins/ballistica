@@ -1,46 +1,28 @@
 # Ballistica
 
-A playful 2D physics sandbox. Fire balls, drop gravity bowls, hills, and holes, and toggle fission, fusion, magnetism, and orbit mode.
+**Category:** Toys  
+**Medium:** Software  
+**Lifecycle:** `live`  
+**Live URL:** https://monkeyminds.org/ballistica  
+**GitHub:** https://github.com/brad-hankins/ballistica  
+**Endorsement:** Made by monkeyminds
 
-Made by [Monkeyminds](https://monkeyminds.org).
+## Overview
 
-## Requirements
+Projectile physics and gravity laboratory. Fission, fusion, black holes and tinkering with the rules of the Universe.
 
-- Node.js 18+
+## Code Location
 
-## Develop
-
-```bash
-npm install
-npm run dev
-```
-
-Open the local URL Vite prints (do not open the root `index.html` as a file — that is the Vite source entry).
-
-## Build for the web
+Source code migrated into this folder (`src/`, `public/`, `index.html`, `vite.config.ts`) and connected to `https://github.com/brad-hankins/ballistica` via `.git`.
 
 ```bash
-npm run build
+pnpm install
+pnpm run dev
+pnpm run build   # outputs to v1/
 ```
 
-Output lands in `v1/`. Upload that whole folder (including `assets/`) to your host. The build uses relative paths and a classic script so it also works when you open `v1/index.html` locally.
+## Docs
 
-```bash
-npm run preview
-```
-
-Serves the production build for a quick check.
-
-## Controls (quick)
-
-| Action | How |
-| --- | --- |
-| Drop / fire | Click or drag on the field |
-| Gravity fields | Drag bowl / hill / hole tokens onto the field |
-| Cycle field face | Double-click a field |
-| Remove field | Right-click it |
-| How to play | `?` in the HUD |
-
-## License
-
-MIT © 2026 Monkeyminds
+- [TODO.md](TODO.md) — Rolling checklist
+- [config/](config/) — Single-source-of-truth variables & `_meta` provenance
+- [ops/](ops/) — Agent-generated QA, growth, CFO, support, and compliance briefs

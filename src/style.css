@@ -72,11 +72,30 @@ output {
   touch-action: none;
 }
 
-.hud {
+.hud-bar {
   --hud-h: 46px;
   position: absolute;
   top: 18px;
   left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 40px);
+  pointer-events: none;
+}
+
+.hud-logo {
+  display: none;
+  height: var(--hud-h);
+  width: auto;
+  max-height: var(--hud-h);
+  object-fit: contain;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.hud {
+  --hud-h: 46px;
   margin: 0;
   display: flex;
   align-items: stretch;
@@ -119,16 +138,26 @@ output {
 
 .hud-stats {
   display: flex;
-  align-items: center;
-  gap: 22px;
+  align-items: stretch;
+  gap: 0;
+  width: 156px;
+  flex: 0 0 156px;
   margin: 0;
   padding: 0;
-  align-self: center;
+  align-self: stretch;
 }
 
 .hud-stats div {
   display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
   gap: 3px;
+  min-width: 0;
+}
+
+.hud-stats div + div {
+  border-left: 1px solid var(--line);
 }
 
 .hud dt {
@@ -141,6 +170,8 @@ output {
 
 .hud dd {
   margin: 0;
+  max-width: 100%;
+  overflow: hidden;
   font-size: 13px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -149,7 +180,7 @@ output {
 .hint {
   position: absolute;
   left: 50%;
-  bottom: 28px;
+  bottom: 48px;
   margin: 0;
   transform: translateX(-50%);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -164,7 +195,7 @@ output {
 }
 
 .stage.is-coaching #world,
-.stage.is-coaching .hud,
+.stage.is-coaching .hud-bar,
 .stage.is-coaching .hint {
   filter: blur(11px) brightness(0.62);
 }
@@ -1161,6 +1192,7 @@ output {
   padding: 10px 22px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 10px;
@@ -1357,7 +1389,7 @@ output {
 
 .control-meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: baseline;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 11px;
@@ -1365,14 +1397,30 @@ output {
   color: var(--mute);
 }
 
-.control-meta output {
-  color: var(--ink);
+.control-slider {
+  position: relative;
+  display: block;
+}
+
+.control-slider output {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, calc(-50% - 2px));
+  margin: 0;
+  color: #000;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11.25px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
 }
 
 input[type='range'] {
   width: 100%;
-  height: 18px;
+  height: 28px;
   margin: 0;
   appearance: none;
   background: transparent;
@@ -1386,12 +1434,12 @@ input[type='range']::-webkit-slider-runnable-track {
 
 input[type='range']::-webkit-slider-thumb {
   appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -5px;
+  width: 28px;
+  height: 28px;
+  margin-top: -13px;
   border: 1px solid var(--accent);
   border-radius: 50%;
-  background: var(--panel);
+  background: var(--accent);
 }
 
 input[type='range']::-moz-range-track {
@@ -1400,11 +1448,11 @@ input[type='range']::-moz-range-track {
 }
 
 input[type='range']::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--accent);
   border-radius: 50%;
-  background: var(--panel);
+  background: var(--accent);
 }
 
 .toggles {
@@ -1728,22 +1776,478 @@ input[type='range']::-moz-range-thumb {
   display: none;
 }
 
-@media (max-width: 720px) {
+.dock {
+  display: none;
+}
+
+.settings {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5%;
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+.settings-veil {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(8, 7, 5, 0.62);
+  cursor: pointer;
+}
+
+.settings-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.settings-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-head h2 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.settings-head h2 svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.settings-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.settings-close svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 22px 22px;
+}
+
+.settings-body .section h2 {
+  margin-left: -22px;
+  margin-right: -22px;
+}
+
+.settings-body .section[data-section='projectiles'] .control:first-of-type {
+  margin-top: 16px;
+}
+
+.settings-body .section[data-section='display'] {
+  padding-bottom: 6px;
+}
+
+.settings-body .control {
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.settings-body input[type='range'] {
+  height: 36px;
+}
+
+.settings-body input[type='range']::-webkit-slider-thumb {
+  width: 36px;
+  height: 36px;
+  margin-top: -17px;
+}
+
+.settings-body input[type='range']::-moz-range-thumb {
+  width: 36px;
+  height: 36px;
+}
+
+.settings-body .control-slider output {
+  font-size: 13.75px;
+}
+
+.dock-fields {
+  grid-column: span 3;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  margin-top: -42px;
+  padding-top: 40px;
+  background: transparent;
+}
+
+.dock-fields::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+}
+
+.dock-fields > .dock-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.dock-drag-label {
+  position: absolute;
+  z-index: 1;
+  top: 26px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.dock-drag-label::before,
+.dock-drag-label::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+}
+
+.dock-drag-label::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--mute) 80%, transparent));
+}
+
+.dock-drag-label::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mute) 80%, transparent), transparent);
+}
+
+.dock-btn {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dock-disk {
+  width: min(64px, 74%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.dock-disk svg {
+  grid-area: 1 / 1;
+  width: 42%;
+  height: 42%;
+  flex: 0 0 auto;
+  fill: currentColor;
+  stroke: none;
+}
+
+.dock-disk svg.is-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-disk .icon-play,
+.dock-disk .icon-sound {
+  display: none;
+}
+
+.dock-btn.is-paused .icon-pause {
+  display: none;
+}
+
+.dock-btn.is-paused .icon-play {
+  display: block;
+}
+
+.dock-btn.is-muted .icon-muted {
+  display: none;
+}
+
+.dock-btn.is-muted .icon-sound {
+  display: block;
+}
+
+.dock-label {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: clamp(6px, 16cqi, 9px);
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.dock-btn.is-primary .dock-disk {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dock-btn.is-open .dock-disk {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--hover-fill);
+}
+
+.dock .attractor-token {
+  touch-action: none;
+}
+
+.dock .attractor-well {
+  width: min(64px, 74%);
+  height: auto;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
+
+.dock-switches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  padding: 10px 4px 22px;
+}
+
+.dock-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dock-switch .switch {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 20px;
+}
+
+.dock-switch-label {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.dock-btn:active .dock-disk,
+.dock .attractor-token:active .attractor-well {
+  background-color: var(--press-fill);
+}
+
+@media (max-width: 720px), (orientation: landscape) and (max-height: 520px) {
   #app {
-    --sidebar: min(320px, 86vw);
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
+  .toggle,
   .sidebar {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--sidebar);
+    display: none;
   }
 
-  #app.is-collapsed .sidebar {
-    width: 0;
-    border-left: 0;
+  .stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hud-bar {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    order: -1;
+    flex: none;
+    flex: none;
+    justify-content: space-between;
+    width: 100%;
+    max-width: none;
+    padding: 8px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    z-index: 5;
+  }
+
+  .hud-logo {
+    display: block;
+    position: absolute;
+    top: -15px;
+    left: 56px;
+    right: 148px;
+    height: 75px;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    margin-left: auto;
+    margin-right: auto;
+    transform: none;
+    opacity: 1;
+    mix-blend-mode: screen;
+    filter: none;
+  }
+
+  #world {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+
+  .hud {
+    --hud-h: 34px;
+    margin-left: auto;
+    height: var(--hud-h);
+    gap: 10px;
+    padding: 0 8px;
+    overflow: visible;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .hud-help {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: #000;
+    background: var(--accent);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .hud-help span {
+    transform: none;
+  }
+
+  .hud-help:hover {
+    background: color-mix(in srgb, var(--accent) 88%, white);
+    border-color: var(--accent);
+  }
+
+  .hud-stats {
+    width: 108px;
+    flex-basis: 108px;
+    gap: 0;
+  }
+
+  .hud dt {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
+
+  .hud dd {
+    font-size: 11px;
+  }
+
+  .dock {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    z-index: 4;
+  }
+
+  .dock-actions {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .hint {
+    bottom: 36px;
   }
 }

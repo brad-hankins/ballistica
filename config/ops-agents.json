@@ -1,0 +1,132 @@
+{
+  "enabledAgents": [
+    "jarvis",
+    "don",
+    "gordon",
+    "alfred",
+    "saul"
+  ],
+  "strictSpendApprovalRequired": true,
+  "jarvis": {
+    "nightlySchedule": "2:00 AM ET",
+    "verifyCommands": [
+      "./node_modules/.bin/tsc --noEmit --pretty false"
+    ],
+    "releaseChannels": [
+      "Web",
+      "TestFlight",
+      "Google Play"
+    ],
+    "opsLogPath": "ops/qa-log.md"
+  },
+  "don": {
+    "targetPersonas": [
+      "Primary audience persona (define during /grill-me)"
+    ],
+    "primaryChannels": [
+      "Instagram/Facebook (Meta)",
+      "TikTok"
+    ],
+    "secondaryChannels": [
+      "SEO / Organic Content"
+    ],
+    "monthlyAdBudgetCeiling": "$100-$300/mo (planning ceiling only — requires explicit founder approval)",
+    "monthlyCreativeConcepts": 5,
+    "organicPostsPerWeek": 2
+  },
+  "gordon": {
+    "sheetUrl": "",
+    "weeklyBriefSchedule": "Monday morning",
+    "unitCostAlertRule": "Alert if daily cloud/AI spend spikes >2x normal",
+    "milestoneCapAlerts": [],
+    "financialDoc": "EXECUTIVE_SUMMARY.md"
+  },
+  "alfred": {
+    "customerFacingName": "{{app.name}} Support",
+    "privacyBoundary": "Read only non-sensitive account/plan context needed to troubleshoot; never access private user content.",
+    "escalateAfterUnresolvedTurns": 5,
+    "lifecycleTriggers": [
+      "Day-3 onboarding activation nudge",
+      "Trial-ending value recap",
+      "1-question post-cancel exit survey"
+    ]
+  },
+  "saul": {
+    "reviewCadence": "Pre-launch + quarterly",
+    "complianceScopes": [
+      "App Store / Play Store privacy labels",
+      "Privacy Policy & Terms drift check"
+    ],
+    "trademarkWatchTerms": [
+      "{{app.name}}"
+    ],
+    "legalDocs": [
+      "legal/privacy.md",
+      "legal/terms.md"
+    ],
+    "counselEscalationNote": "Flag high-stakes IP, tax, COPPA, or payment-compliance issues for licensed attorney review."
+  },
+  "_meta": {
+    "enabledAgents": {
+      "status": "modular",
+      "note": "Enable only the agents this project needs (e.g. jarvis-only for small Toys)",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "strictSpendApprovalRequired": {
+      "status": "locked",
+      "note": "Studio-wide rule: never spend money without explicit founder approval",
+      "by": "brad",
+      "why": "Brad rule: zero unauthorized spend",
+      "date": "2026-12-26"
+    },
+    "jarvis.verifyCommands": {
+      "status": "tentative",
+      "note": "Update once test runner & emulator are wired",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "don.targetPersonas": {
+      "status": "brainstorm",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "don.monthlyAdBudgetCeiling": {
+      "status": "modular",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "gordon.sheetUrl": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "gordon.unitCostAlertRule": {
+      "status": "confident",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "alfred.privacyBoundary": {
+      "status": "confident",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "alfred.escalateAfterUnresolvedTurns": {
+      "status": "confident",
+      "by": "agent",
+      "why": "Auto-locked by agent during migration; awaiting founder lock",
+      "date": "2026-12-26"
+    },
+    "saul.complianceScopes": {
+      "status": "tentative",
+      "note": "Add COPPA, Stripe Connect, health/finance disclaimers, or state licensing as applicable",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "saul.trademarkWatchTerms": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    }
+  }
+}

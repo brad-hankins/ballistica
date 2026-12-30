@@ -12,14 +12,14 @@ export function mountControls(opts: {
 }): { refreshHud: (fps: number) => void } {
   const { app, params, sim } = opts
   const playBtn = must('#btn-play')
+  const dockPlay = must('#dock-play')
   const muteBtn = must('#btn-mute')
+  const dockMute = must('#dock-mute')
+  const settings = must('#settings')
+  const settingsBtn = must('#dock-settings')
   const toggleBtn = must('#toggle-controls')
   const toggleLabel = must('.toggle-label')
-  const trailsSwitch = must('#trails')
-  const gridSwitch = must('#grid')
   const orbitsSwitch = must('#orbits')
-  const fissionSwitch = must('#mitosis')
-  const fusionSwitch = must('#colorMerging')
   const hint = must('#hint')
   const statBalls = must('#stat-balls')
   const statEnergy = must('#stat-energy')
@@ -31,51 +31,58 @@ export function mountControls(opts: {
     input.addEventListener('input', () => {
       const value = input.type === 'checkbox' ? input.checked : Number(input.value)
       ;(params[key] as typeof value) = value
-      syncOutput(input, params)
+      for (const peer of document.querySelectorAll<HTMLInputElement>(`[data-param="${String(key)}"]`)) {
+        if (peer !== input) syncInput(peer, value)
+        syncOutput(peer, params)
+      }
     })
   }
+
+  window.addEventListener('resize', () => paintParams())
 
   const stored = localStorage.getItem(STORAGE_KEY)
   if (stored === '0') setCollapsed(true)
   else syncToggle(false)
 
-  bindSwitch(trailsSwitch, params.trails, (on) => {
+  bindSwitchGroup('trails', params.trails, (on) => {
     params.trails = on
+    setBound('trails', on)
   })
-  bindSwitch(gridSwitch, params.grid, (on) => {
+  bindSwitchGroup('grid', params.grid, (on) => {
     params.grid = on
+    setBound('grid', on)
   })
-  bindSwitch(fissionSwitch, params.mitosis, (on) => {
+  bindSwitchGroup('mitosis', params.mitosis, (on) => {
     params.mitosis = on
+    setBound('mitosis', on)
   })
-  bindSwitch(fusionSwitch, params.colorMerging, (on) => {
+  bindSwitchGroup('colorMerging', params.colorMerging, (on) => {
     params.colorMerging = on
+    setBound('colorMerging', on)
   })
-  bindSwitch(orbitsSwitch, params.orbits, (on) => {
-    params.orbits = on
-    if (on) {
-      applySpacePreset(params)
-      sim.seed()
-    } else {
-      applyPoolPreset(params)
-      sim.clearAttractors()
-      sim.seed()
-    }
-    paintParams()
-    syncModeField(on)
-    syncOrbitCopy()
-  })
+  bindSwitchGroup('orbits', params.orbits, commitOrbits)
 
   mountTips()
   mountCoach()
 
   playBtn.addEventListener('click', () => setRunning(!sim.running))
+  dockPlay.addEventListener('click', () => setRunning(!sim.running))
   muteBtn.addEventListener('click', () => setSoundMuted(!isMuted()))
+  dockMute.addEventListener('click', () => setSoundMuted(!isMuted()))
   must('#btn-refresh').addEventListener('click', () => sim.seed())
   must('#btn-scatter').addEventListener('click', () => sim.scatter())
+  must('#dock-refresh').addEventListener('click', () => sim.seed())
+  must('#dock-scatter').addEventListener('click', () => sim.scatter())
+  settingsBtn.addEventListener('click', () => setSettingsOpen(settings.hasAttribute('hidden')))
+  must('#settings-close').addEventListener('click', () => setSettingsOpen(false))
+  must('#settings-veil').addEventListener('click', () => setSettingsOpen(false))
   toggleBtn.addEventListener('click', () => setCollapsed(!app.classList.contains('is-collapsed')))
 
   window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !settings.hidden) {
+      setSettingsOpen(false)
+      return
+    }
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return
     if (event.key === ' ') {
       event.preventDefault()
@@ -98,11 +105,15 @@ export function mountControls(opts: {
 
   function syncPlay(): void {
     const label = sim.running ? 'Pause' : 'Play'
-    playBtn.classList.toggle('is-paused', !sim.running)
+    for (const btn of [playBtn, dockPlay]) {
+      btn.classList.toggle('is-paused', !sim.running)
+      btn.setAttribute('aria-label', label)
+    }
+    const dockLabel = dockPlay.querySelector('.dock-label')
+    if (dockLabel) dockLabel.textContent = label
     playBtn.dataset.tip = sim.running
       ? 'Freeze the balls so you can look around.'
       : 'Start the balls moving again.'
-    playBtn.setAttribute('aria-label', label)
     refreshTip(playBtn)
   }
 
@@ -114,9 +125,12 @@ export function mountControls(opts: {
 
   function syncMute(): void {
     const quiet = isMuted()
+    const label = quiet ? 'Unmute' : 'Mute'
     muteBtn.classList.toggle('is-muted', quiet)
     muteBtn.setAttribute('aria-pressed', quiet ? 'true' : 'false')
-    muteBtn.setAttribute('aria-label', quiet ? 'Unmute' : 'Mute')
+    muteBtn.setAttribute('aria-label', label)
+    dockMute.setAttribute('aria-checked', quiet ? 'true' : 'false')
+    dockMute.setAttribute('aria-label', label)
     muteBtn.dataset.tip = quiet
       ? 'Turn the pops and gloops back on.'
       : 'Quiet the pops and gloops.'
@@ -140,13 +154,46 @@ export function mountControls(opts: {
     refreshTip(toggleBtn)
   }
 
-  function bindSwitch(el: HTMLElement, on: boolean, set: (next: boolean) => void): void {
-    setSwitch(el, on)
-    el.addEventListener('click', () => {
-      const next = el.getAttribute('aria-checked') !== 'true'
-      setSwitch(el, next)
-      set(next)
-    })
+  function commitOrbits(on: boolean): void {
+    params.orbits = on
+    setBound('orbits', on)
+    if (on) {
+      applySpacePreset(params)
+      sim.seed()
+    } else {
+      applyPoolPreset(params)
+      sim.clearAttractors()
+      sim.seed()
+    }
+    paintParams()
+    syncModeField(on)
+    syncOrbitCopy()
+  }
+
+  function setSettingsOpen(open: boolean): void {
+    settings.hidden = !open
+    settingsBtn.classList.toggle('is-open', open)
+    settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false')
+    if (open) requestAnimationFrame(() => paintParams())
+  }
+
+  function bindSwitchGroup(name: string, on: boolean, set: (next: boolean) => void): void {
+    setBound(name, on)
+    for (const el of bound(name)) {
+      el.addEventListener('click', () => {
+        const shown = el.getAttribute('aria-checked') !== 'true'
+        set(name === 'orbits' ? !shown : shown)
+      })
+    }
+  }
+
+  function bound(name: string): HTMLElement[] {
+    return [...document.querySelectorAll<HTMLElement>(`[data-bind="${name}"]`)]
+  }
+
+  function setBound(name: string, on: boolean): void {
+    const shown = name === 'orbits' ? !on : on
+    for (const el of bound(name)) setSwitch(el, shown)
   }
 
   function setSwitch(el: HTMLElement, on: boolean): void {
@@ -156,7 +203,11 @@ export function mountControls(opts: {
   function syncModeField(orbit: boolean): void {
     const field = document.querySelector('.mode-field')
     field?.classList.toggle('is-orbit', orbit)
-    orbitsSwitch.setAttribute('aria-label', orbit ? 'Orbit Mode' : 'Pool Mode')
+    const modeLabel = orbit ? 'Orbit Mode' : 'Pool Mode'
+    orbitsSwitch.setAttribute('aria-label', modeLabel)
+    document.querySelector('.dock-switches [data-bind="orbits"]')?.setAttribute('aria-label', modeLabel)
+    const dockLabel = document.querySelector('#dock-mode-label')
+    if (dockLabel) dockLabel.textContent = orbit ? 'Orbit' : 'Pool'
   }
 
   function refreshHud(_fps: number): void {
@@ -179,9 +230,9 @@ export function mountControls(opts: {
       syncInput(el, params[param])
       syncOutput(el, params)
     }
-    setSwitch(trailsSwitch, params.trails)
-    setSwitch(fissionSwitch, params.mitosis)
-    setSwitch(fusionSwitch, params.colorMerging)
+    setBound('trails', params.trails)
+    setBound('mitosis', params.mitosis)
+    setBound('colorMerging', params.colorMerging)
   }
 
   function syncOrbitCopy(): void {
@@ -210,7 +261,20 @@ function syncOutput(input: HTMLInputElement, params: WorldParams): void {
   const outId = input.dataset.out
   if (!outId) return
   const output = document.getElementById(outId)
-  if (output) output.textContent = formatParam(key, params[key])
+  if (!output) return
+  output.textContent = formatParam(key, params[key])
+  placeValue(input, output)
+}
+
+function placeValue(input: HTMLInputElement, output: HTMLElement): void {
+  if (input.type !== 'range') return
+  const min = Number(input.min)
+  const max = Number(input.max)
+  const span = max - min || 1
+  const t = (Number(input.value) - min) / span
+  const thumb = input.closest('.settings-body') ? 36 : 28
+  const center = thumb / 2 + t * Math.max(0, input.clientWidth - thumb)
+  output.style.left = `${center}px`
 }
 
 function formatEnergy(n: number): string {

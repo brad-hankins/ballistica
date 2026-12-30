@@ -1,0 +1,2 @@
+# Enables pnpm global store sharing
+nodeLinker: hoisted

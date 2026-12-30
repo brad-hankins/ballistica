@@ -1,0 +1,122 @@
+{
+  "name": "Ballistica",
+  "slug": "ballistica",
+  "tagline": "Projectile physics and gravity laboratory. Fission, fusion, black holes and tinkering with the rules of the Universe.",
+  "category": "Toys",
+  "medium": "Software",
+  "lifecycle": "live",
+  "audience": "general",
+  "surfaces": {
+    "primary": "web",
+    "targets": [
+      "web"
+    ]
+  },
+  "brand": {
+    "logoAsset": "site/ballistica.png"
+  },
+  "studio": {
+    "name": "monkeyminds",
+    "badgeText": "Made by monkeyminds",
+    "url": "https://monkeyminds.org"
+  },
+  "urls": {
+    "website": "https://example.com",
+    "app": "https://app.example.com",
+    "github": "https://github.com/brad-hankins/ballistica",
+    "appStore": "",
+    "playStore": "",
+    "web": "https://monkeyminds.org/ballistica"
+  },
+  "contact": {
+    "supportEmail": "support@example.com",
+    "privacyEmail": "privacy@example.com"
+  },
+  "_meta": {
+    "name": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Live on monkeyminds.org hub"
+    },
+    "slug": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Live on monkeyminds.org hub"
+    },
+    "tagline": {
+      "status": "brainstorm",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "category": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Live on monkeyminds.org hub"
+    },
+    "medium": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Live on monkeyminds.org hub"
+    },
+    "lifecycle": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Confirmed live by Brad in system review"
+    },
+    "audience": {
+      "status": "confident",
+      "by": "agent",
+      "date": "2026-12-26",
+      "why": "Inferred from live hub listing"
+    },
+    "surfaces": {
+      "status": "confident",
+      "by": "agent",
+      "date": "2026-12-26",
+      "why": "Inferred from live hub listing"
+    },
+    "brand.logoAsset": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Logo already live on monkeyminds.org hub"
+    },
+    "studio": {
+      "status": "locked",
+      "by": "brad",
+      "why": "Studio endorsement model set by Brad",
+      "date": "2026-12-26"
+    },
+    "urls.website": {
+      "status": "brainstorm",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "urls.app": {
+      "status": "brainstorm",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "contact.supportEmail": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "contact.privacyEmail": {
+      "status": "tentative",
+      "by": "agent",
+      "date": "2026-12-26"
+    },
+    "urls.web": {
+      "status": "locked",
+      "by": "brad",
+      "date": "2026-12-26",
+      "why": "Live URL linked from monkeyminds.org hub"
+    }
+  }
+}

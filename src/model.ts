@@ -102,6 +102,13 @@ export const ATTRACTOR_G = 12
 export const INTERBALL_SCALE = 12
 export const INTERBALL_REPEL_SCALE = 120
 export const ATTRACTOR_WARP = 0.62
+
+const MOBILE_FIELD = '(max-width: 720px), (orientation: landscape) and (max-height: 520px)'
+
+/** Placed fields draw and grab at half size on a phone. */
+export function fieldScale(): number {
+  return typeof window !== 'undefined' && window.matchMedia(MOBILE_FIELD).matches ? 0.5 : 1
+}
 /** Inward pull of a bowl/hole on a far grid point, as a fraction of attractor size. */
 export const WARP_GAIN = ATTRACTOR_WARP * 0.72
 export const HOLE_SWALLOW = 0.17
@@ -139,9 +146,9 @@ export const PALETTE = [
 export function defaultParams(): WorldParams {
   return {
     gravity: 0,
-    drag: 1,
+    drag: 5,
     restitution: 7,
-    radius: 18,
+    radius: 10,
     burst: 1,
     trails: true,
     grid: true,
@@ -167,7 +174,7 @@ export function applySpacePreset(params: WorldParams): void {
 /** Bouncy table: a little drag, springy bounce. */
 export function applyPoolPreset(params: WorldParams): void {
   params.gravity = 0
-  params.drag = 1
+  params.drag = 5
   params.restitution = 7
   params.interballGravity = 0
   params.colorMerging = true

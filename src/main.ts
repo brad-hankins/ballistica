@@ -39,6 +39,7 @@ let attractorDrag: {
 const attractorGhost = document.querySelector<HTMLElement>('#attractor-ghost')
 const attractorTokens = document.querySelectorAll<HTMLElement>('[data-attractor]')
 let wellTap: { id: number; t: number } | null = null
+const faceCycles = new Map<number, number>()
 let last = performance.now()
 let fps = 60
 let fpsAccum = 0
@@ -47,9 +48,15 @@ let seeded = false
 
 function fit(): void {
   const rect = stage.getBoundingClientRect()
+  const bar = stage.querySelector('.hud-bar')
+  let barH = 0
+  if (bar) {
+    const pos = getComputedStyle(bar).position
+    if (pos !== 'absolute' && pos !== 'fixed') barH = bar.getBoundingClientRect().height
+  }
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const w = Math.max(1, Math.floor(rect.width))
-  const h = Math.max(1, Math.floor(rect.height))
+  const h = Math.max(1, Math.floor(rect.height - barH))
   canvas.width = Math.floor(w * dpr)
   canvas.height = Math.floor(h * dpr)
   canvas.style.width = `${w}px`
@@ -74,8 +81,15 @@ canvas.addEventListener('pointerdown', (event) => {
   if (att) {
     const now = performance.now()
     if (wellTap && wellTap.id === att.id && now - wellTap.t < 400) {
-      sim.cycleFace(att.id)
+      const n = (faceCycles.get(att.id) ?? 0) + 1
       wellTap = null
+      if (n >= 4) {
+        faceCycles.delete(att.id)
+        sim.removeAttractor(att.id)
+      } else {
+        faceCycles.set(att.id, n)
+        sim.cycleFace(att.id)
+      }
       event.preventDefault()
       return
     }
@@ -201,7 +215,7 @@ function onAttractorUp(event: PointerEvent): void {
 function zoneAt(event: PointerEvent): 'stage' | 'sidebar' | 'other' {
   const el = document.elementFromPoint(event.clientX, event.clientY)
   if (!el) return 'other'
-  if (el.closest('#sidebar') || el.closest('#toggle-controls')) return 'sidebar'
+  if (el.closest('#sidebar') || el.closest('#toggle-controls') || el.closest('#dock') || el.closest('#settings')) return 'sidebar'
   if (el.closest('.stage')) return 'stage'
   return 'other'
 }
